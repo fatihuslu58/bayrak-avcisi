@@ -44,6 +44,7 @@ class _OyuncuProfiliState extends State<OyuncuProfili> {
     }
     SahteVeri.oyuncuAdi = _takmaAd.text.trim();
     SahteVeri.hatirlatma = _saat;
+    SahteVeri.kaydet(); // telefona yaz
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('Profil kaydedildi.')));

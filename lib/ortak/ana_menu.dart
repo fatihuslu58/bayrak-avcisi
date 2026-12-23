@@ -45,6 +45,7 @@ class _AnaMenuState extends State<AnaMenu> {
     );
     if (yeni != null && yeni.trim().isNotEmpty) {
       setState(() => SahteVeri.oyuncuAdi = yeni.trim());
+      SahteVeri.kaydet(); // telefona yaz
     }
   }
 

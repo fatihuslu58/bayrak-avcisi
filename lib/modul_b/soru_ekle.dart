@@ -99,6 +99,7 @@ class _SoruEkleState extends State<SoruEkle> {
         ..dogruIndex = _dogruIndex
         ..gorselUlke = _gorselUlke;
     }
+    SahteVeri.kaydet(); // telefona yaz
     Navigator.pop(context);
   }
 

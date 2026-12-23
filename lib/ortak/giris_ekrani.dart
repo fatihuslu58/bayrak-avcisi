@@ -35,8 +35,9 @@ class _GirisEkraniState extends State<GirisEkrani>
     duration: const Duration(milliseconds: 2400),
   )..repeat();
 
-  /// TextField'a yazılan adı okumak için.
-  final _ad = TextEditingController();
+  /// TextField'a yazılan adı okumak için. Daha önce kaydedilmiş ad varsa
+  /// kutuda hazır yazılı gelir.
+  final _ad = TextEditingController(text: SahteVeri.oyuncuAdi);
 
   @override
   void dispose() {
@@ -62,6 +63,7 @@ class _GirisEkraniState extends State<GirisEkrani>
       return;
     }
     SahteVeri.oyuncuAdi = ad;
+    SahteVeri.kaydet(); // telefona yaz
     // pushReplacement: geri tuşuyla giriş ekranına dönülmesin.
     // PageRouteBuilder ile geçiş yumuşak bir solma (fade) olur.
     Navigator.pushReplacement(

@@ -4,12 +4,16 @@ Bayrağı gösterilen ülkeyi veya ülkenin başkentini süre dolmadan bulmaya d
 
 ## Çalıştırma
 
+Proje Android için hazırlanmıştır. Android cihaz veya emülatör bağlıyken:
+
 ```bash
 flutter pub get
 flutter run
 ```
 
-Veritabanı henüz yok; veriler `lib/ortak/sahte_veri.dart` içinde bellekte tutulur.
+Veriler `lib/ortak/sahte_veri.dart` içinde tutulur. Oyuncu adı, hatırlatma saati,
+skorlar ve kullanıcının eklediği sorular `shared_preferences` ile telefona kaydedilir;
+uygulama kapatılıp açılınca geri gelir.
 Bayrak resimleri `assets/bayraklar/` klasöründedir, internet gerekmez.
 
 ## Modüller ve ekranlar

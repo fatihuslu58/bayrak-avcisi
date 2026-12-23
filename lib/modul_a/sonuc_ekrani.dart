@@ -32,6 +32,7 @@ class _SonucEkraniState extends State<SonucEkrani> {
     SahteVeri.skorlar.add(
       Skor(SahteVeri.oyuncuAdi, _sonuc.toplam, DateTime.now()),
     );
+    SahteVeri.kaydet(); // telefona yaz
   }
 
   @override

@@ -1,8 +1,13 @@
 import 'package:bayrak_avcisi/main.dart';
+import 'package:bayrak_avcisi/ortak/sahte_veri.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  // Testte gerçek telefon hafızası yok; her test boş bir sahte kayıtla başlar.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   // Logo sürekli hareket ettiği için pumpAndSettle bitmez; bunun yerine
   // animasyonları 3 saniye ilerletiyoruz.
   Future<void> bekle(WidgetTester tester) async {
@@ -96,5 +101,38 @@ void main() {
     await tester.tap(find.text('KAYDET'));
     await bekle(tester);
     expect(find.textContaining('Almanya bayrağı'), findsOneWidget);
+  });
+
+  test('veriler kaydedilir ve uygulama yeniden açılınca geri gelir', () async {
+    SahteVeri.oyuncuAdi = 'Ahmet';
+    SahteVeri.hatirlatma = const TimeOfDay(hour: 8, minute: 30);
+    SahteVeri.skorlar
+      ..clear()
+      ..add(Skor('Ahmet', 45, DateTime(2026, 12, 22)));
+    SahteVeri.kendiSorular
+      ..clear()
+      ..add(
+        KendiSoru(
+          kategori: 'Başkent',
+          metin: 'Türkiye\'nin başkenti?',
+          secenekler: ['Ankara', 'İstanbul', 'İzmir', 'Bursa'],
+          dogruIndex: 0,
+          gorselUlke: 'Türkiye',
+        ),
+      );
+    await SahteVeri.kaydet();
+
+    // Uygulama kapanmış gibi bellekteki veriyi sil, sonra kayıttan oku.
+    SahteVeri.oyuncuAdi = '';
+    SahteVeri.hatirlatma = const TimeOfDay(hour: 19, minute: 0);
+    SahteVeri.skorlar.clear();
+    SahteVeri.kendiSorular.clear();
+    await SahteVeri.yukle();
+
+    expect(SahteVeri.oyuncuAdi, 'Ahmet');
+    expect(SahteVeri.hatirlatma, const TimeOfDay(hour: 8, minute: 30));
+    expect(SahteVeri.skorlar.single.puan, 45);
+    expect(SahteVeri.kendiSorular.single.secenekler[0], 'Ankara');
+    expect(SahteVeri.kendiSorular.single.gorselUlke, 'Türkiye');
   });
 }

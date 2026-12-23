@@ -50,7 +50,10 @@ class _KendiSorularimState extends State<KendiSorularim> {
         ],
       ),
     );
-    if (onay == true) setState(() => SahteVeri.kendiSorular.remove(soru));
+    if (onay == true) {
+      setState(() => SahteVeri.kendiSorular.remove(soru));
+      SahteVeri.kaydet(); // telefona yaz
+    }
   }
 
   @override

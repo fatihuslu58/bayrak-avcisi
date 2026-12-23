@@ -1,11 +1,14 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // ---------------------------------------------------------------------------
-// SAHTE (MOCK) VERİ
-// Projede henüz veritabanı yok. Bütün veriler bu dosyada, bellekte tutulur.
-// Uygulama kapatılıp açılınca her şey başlangıç hâline döner.
-// İleride bu sınıfın yerine SQLite veya bir API konulabilir; ekranlar
-// veriyi hep buradan okuduğu için onları değiştirmek gerekmez.
+// UYGULAMA VERİSİ
+// Ekranlar veriyi hep bu dosyadaki SahteVeri sınıfından okur ve yazar.
+// Oyuncu adı, hatırlatma saati, skorlar ve kendi sorular shared_preferences
+// ile telefona kaydedilir; uygulama kapatılıp açılınca geri yüklenir.
+// Ülke listesi ve bayraklar kodun içinde olduğu için kaydedilmez.
 // ---------------------------------------------------------------------------
 
 /// Bir ülkenin oyunda kullanılan bilgileri.
@@ -138,6 +141,24 @@ class KendiSoru {
 
   /// "Görsel ekle" ile seçilen bayrağın ülke adı (isteğe bağlı).
   String? gorselUlke;
+
+  /// Kaydetmek için soruyu Map'e çevirir; Map de jsonEncode ile yazıya döner.
+  Map<String, dynamic> toJson() => {
+    'kategori': kategori,
+    'metin': metin,
+    'secenekler': secenekler,
+    'dogruIndex': dogruIndex,
+    'gorselUlke': gorselUlke,
+  };
+
+  /// Kayıttan okunan Map'ten soruyu geri oluşturur.
+  factory KendiSoru.fromJson(Map<String, dynamic> m) => KendiSoru(
+    kategori: m['kategori'] as String,
+    metin: m['metin'] as String,
+    secenekler: List<String>.from(m['secenekler'] as List),
+    dogruIndex: m['dogruIndex'] as int,
+    gorselUlke: m['gorselUlke'] as String?,
+  );
 }
 
 const soruKategorileri = ['Bayrak', 'Başkent'];
@@ -149,6 +170,19 @@ class Skor {
   final String oyuncu;
   final int puan;
   final DateTime tarih;
+
+  /// Tarih yazı olarak saklanır ("2026-12-22T21:30:00.000").
+  Map<String, dynamic> toJson() => {
+    'oyuncu': oyuncu,
+    'puan': puan,
+    'tarih': tarih.toIso8601String(),
+  };
+
+  factory Skor.fromJson(Map<String, dynamic> m) => Skor(
+    m['oyuncu'] as String,
+    m['puan'] as int,
+    DateTime.parse(m['tarih'] as String),
+  );
 }
 
 /// Uygulamanın paylaşılan verisi. "static" olduğu için her ekran
@@ -165,6 +199,45 @@ class SahteVeri {
 
   /// Kullanıcının eklediği sorular. Uygulama ilk açıldığında boştur.
   static final List<KendiSoru> kendiSorular = [];
+
+  /// Telefona kaydedilmiş verileri okur. main() içinde, uygulama açılırken
+  /// bir kez çağrılır. Kayıt yoksa (ilk açılış) başlangıç değerleri kalır.
+  static Future<void> yukle() async {
+    final kayit = await SharedPreferences.getInstance();
+    oyuncuAdi = kayit.getString('oyuncuAdi') ?? '';
+    // Saat, gece yarısından itibaren geçen dakika olarak saklanır (19:00 = 1140).
+    final dakika = kayit.getInt('hatirlatma');
+    if (dakika != null) {
+      hatirlatma = TimeOfDay(hour: dakika ~/ 60, minute: dakika % 60);
+    }
+    // Listeler, her elemanı JSON yazısına çevrilmiş String listesi olarak saklanır.
+    skorlar
+      ..clear()
+      ..addAll([
+        for (final s in kayit.getStringList('skorlar') ?? <String>[])
+          Skor.fromJson(jsonDecode(s) as Map<String, dynamic>),
+      ]);
+    kendiSorular
+      ..clear()
+      ..addAll([
+        for (final s in kayit.getStringList('kendiSorular') ?? <String>[])
+          KendiSoru.fromJson(jsonDecode(s) as Map<String, dynamic>),
+      ]);
+  }
+
+  /// Bütün verileri telefona yazar. Veriyi değiştiren her ekran,
+  /// değişiklikten sonra bunu çağırır.
+  static Future<void> kaydet() async {
+    final kayit = await SharedPreferences.getInstance();
+    await kayit.setString('oyuncuAdi', oyuncuAdi);
+    await kayit.setInt('hatirlatma', hatirlatma.hour * 60 + hatirlatma.minute);
+    await kayit.setStringList('skorlar', [
+      for (final s in skorlar) jsonEncode(s.toJson()),
+    ]);
+    await kayit.setStringList('kendiSorular', [
+      for (final s in kendiSorular) jsonEncode(s.toJson()),
+    ]);
+  }
 }
 
 const _aylar = [
